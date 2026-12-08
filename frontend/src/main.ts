@@ -4,6 +4,9 @@ import { createRenderer } from './render/rendererFactory.js';
 import { TerrainError, fetchPresets, postTerrain } from './config/terrainClient.js';
 import type { PresetDocument, TerrainDocument } from './config/terrainClient.js';
 import { buildTerrainScene } from './scene/terrainScene.js';
+import type { TerrainRig } from './scene/terrainScene.js';
+import { createTerrainPanel } from './ui/terrainPanel.js';
+import { createDebouncer, createGenerationGuard } from './ui/regenGuard.js';
 
 // ---- 挂载点（显式判空，不用非空断言；起别名钉死非空型供函数体使用）----
 const appOrNull = document.querySelector<HTMLDivElement>('#app');
@@ -11,13 +14,19 @@ if (appOrNull === null) {
   throw new Error('初始化失败：index.html 缺少 #app 挂载点');
 }
 const app: HTMLDivElement = appOrNull;
+const panelRootOrNull = document.querySelector<HTMLDivElement>('#panel');
+if (panelRootOrNull === null) {
+  throw new Error('初始化失败：index.html 缺少 #panel 面板容器');
+}
+const panelRoot: HTMLDivElement = panelRootOrNull;
 
 // ---- 重入状态：失败重试会整场重建，先回收上一场的渲染资源与循环 ----
-// 面板（预设/seed 选择 → rig.rebuild + 防抖 postTerrain）在 Task 8 落位，届时只扩 mountScene。
 let activeRenderer: THREE.WebGLRenderer | null = null;
 let frameHandle = 0;
 let onResize: (() => void) | null = null;
 let starting = false; // in-flight 守卫：双击「重试」不会并发跑第二个 start()
+let activeRig: TerrainRig | null = null; // 面板同 preset 换 seed 走 rig.rebuild（Task 7 契约）
+let activePresetId: string | null = null; // 换 preset = palette/水位变 → 整场重建而非 rebuild
 
 function teardownPreviousScene(): void {
   if (frameHandle !== 0) {
@@ -33,6 +42,7 @@ function teardownPreviousScene(): void {
     activeRenderer.forceContextLoss(); // 整场丢弃：显式释放 WebGL 上下文防句柄累积
     activeRenderer = null;
   }
+  activeRig = null;
 }
 
 function fatalMessage(err: unknown): string {
@@ -91,7 +101,63 @@ async function bootOnce(): Promise<void> {
     return;
   }
 
-  // ---- 首个预设生成首盘地形（面板落位前先看得到沙盘；preset 决定 palette 与水位）----
+  // ---- 三层护法（Review Focus 4）：① 300ms 防抖 → ② AbortController 掐在途 →
+  //      ③ 世代序号丢弃晚到旧响应。判定只看序号不看错误类型（review M3：
+  //      terrainClient 把 abort 归一成 TerrainError('NETWORK')，错误层不可区分）----
+  const generation = createGenerationGuard();
+  let inflight: AbortController | null = null;
+  const regenDebouncer = createDebouncer(300, () => {
+    void requestTerrain();
+  });
+
+  // ---- 面板就位：独立容器（#panel），整场重建（app.innerHTML = ''）不清掉它 ----
+  panelRoot.innerHTML = '';
+  const presetsById = new Map(presets.map((preset) => [preset.id, preset]));
+  const panel = createTerrainPanel(panelRoot, presets, {
+    onRequest: () => regenDebouncer.trigger(), // 只上报意图：防抖/取消/验号全在上方编排层
+  });
+
+  async function requestTerrain(): Promise<void> {
+    const preset = presetsById.get(panel.getPresetId());
+    if (preset === undefined) return;
+    const seed = panel.getSeed();
+    if (!Number.isInteger(seed) || seed <= 0) {
+      panel.setStatus('请输入正整数种子', true);
+      return;
+    }
+
+    const myId = generation.begin(); // 作废先前世代（含它们晚到的响应）
+    inflight?.abort();
+    const controller = new AbortController();
+    inflight = controller;
+
+    panel.setStatus('生成中…');
+    try {
+      const doc = await postTerrain(seed, preset.id, { signal: controller.signal });
+      if (!generation.isCurrent(myId)) return; // 旧响应：静默丢弃，不写状态不重建
+      inflight = null;
+      applyDocument(preset, doc);
+    } catch (err) {
+      if (!generation.isCurrent(myId)) return; // 被自己 abort/被更新世代作废：M3 禁 catch 判定
+      inflight = null;
+      panel.setStatus(fatalMessage(err), true);
+    }
+  }
+
+  /** 新地形落盘：同 preset 换 seed 走 rig.rebuild（Task 7 自释放契约）；换 preset 因
+   *  palette/水位是 rig 构造期常量（rebuild 不覆盖），整场重建。 */
+  function applyDocument(preset: PresetDocument, doc: TerrainDocument): void {
+    if (activeRig === null || activePresetId !== preset.id) {
+      teardownPreviousScene();
+      app.innerHTML = '';
+      mountScene(preset, doc);
+    } else {
+      activeRig.rebuild(doc);
+    }
+    panel.setStatus(`已生成 · seed ${doc.seed} · ${preset.label}`);
+  }
+
+  // ---- 首个预设生成首盘地形（面板交互前的第一盘；preset 决定 palette 与水位）----
   const preset = presets[0]!;
   let doc: TerrainDocument;
   try {
@@ -105,6 +171,7 @@ async function bootOnce(): Promise<void> {
   //      全部收口到全页错误态（showFatalError 自带 teardown 回收半建好的场景）----
   try {
     mountScene(preset, doc);
+    panel.setStatus(`已生成 · seed ${doc.seed} · ${preset.label}`);
   } catch (err) {
     showFatalError(fatalMessage(err));
   }
@@ -141,6 +208,8 @@ function mountScene(preset: PresetDocument, doc: TerrainDocument): void {
 
   // ---- 生态沙盘：真 TerrainDocument 单一数据源（palette/水位取自 preset）----
   const rig = buildTerrainScene(scene, doc, preset.params.palette, preset.params.waterLevel);
+  activeRig = rig; // 面板同 preset 换 seed 走 rig.rebuild；整场重建时 teardown 置空
+  activePresetId = preset.id; // applyDocument 以此判「换 preset 须整场重建」
 
   // ---- ch7 自动取景：包围盒定目标点，相机斜上方向俯瞰整盘 ----
   const bbox = new THREE.Box3().setFromObject(rig.root);
