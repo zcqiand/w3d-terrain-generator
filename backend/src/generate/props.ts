@@ -19,7 +19,7 @@ export interface TerrainProp {
   height: number;
 }
 
-/** density = 1 时单类 propType 的目标数量（temperate broadleaf 0.45 → 112 株） */
+/** density = 1 时单类 propType 的目标数量（temperate broadleaf 0.45 → 113 株） */
 const DENSITY_SCALE = 250;
 /** 每个待放点的候选尝试预算（dart throwing 失败重抽上限） */
 const ATTEMPTS_PER_POINT = 40;

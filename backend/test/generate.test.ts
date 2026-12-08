@@ -122,8 +122,10 @@ describe('scatterProps（泊松散布，Review Focus 2 空档）', () => {
     const minSpacing = desert.params.minSpacing;
     for (let i = 0; i < props.length; i++) {
       for (let j = i + 1; j < props.length; j++) {
-        const a = props[i] as TerrainProp;
-        const b = props[j] as TerrainProp;
+        const a = props[i];
+        if (!a) continue;
+        const b = props[j];
+        if (!b) continue;
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(minSpacing);
       }
     }
@@ -157,6 +159,14 @@ describe('planPatrol（巡检路径闭环）', () => {
     const a = planPatrol(7, desert, heights, props);
     const b = planPatrol(7, desert, heights, props);
     expect(b).toEqual(a);
+  });
+
+  it('空档退化：全水世界 + 空 props → 路径形状完整仍闭环', () => {
+    // fixture 预设水位钉合法上界 1 ⇒ 零陆地；props 空数组走 rng 补池
+    const flooded: Preset = { ...desert, params: { ...desert.params, waterLevel: 1 } };
+    const path = planPatrol(7, flooded, heights, []);
+    expect(path.length).toBeGreaterThanOrEqual(3);
+    expect(path[path.length - 1]).toEqual(path[0]);
   });
 });
 
