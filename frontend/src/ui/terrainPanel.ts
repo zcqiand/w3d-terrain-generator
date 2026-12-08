@@ -3,10 +3,11 @@ import { escapeHtml } from './escape.js';
 
 export interface TerrainPanelHooks {
   /**
-   * 任一交互（改种子 / 切预设 / 点「重新生成」）都汇入此处。
-   * 只负责上报意图：300ms 防抖 + AbortController + 世代丢弃归调用方编排层。
+   * 任一交互（改种子 / 切预设 / 点「重新生成」）都汇入此处，无参上报——
+   * 调用方在 fire 时刻读面板最新状态（防抖语义下触发瞬间的快照是过期的）。
+   * 300ms 防抖 + AbortController + 世代丢弃归调用方编排层。
    */
-  onRequest(seed: number, presetId: string): void;
+  onRequest(): void;
 }
 
 export interface TerrainPanel {
@@ -81,7 +82,7 @@ export function createTerrainPanel(
   }
 
   function emitRequest(): void {
-    hooks.onRequest(seedField.valueAsNumber, getPresetId());
+    hooks.onRequest();
   }
 
   seedField.addEventListener('input', emitRequest);

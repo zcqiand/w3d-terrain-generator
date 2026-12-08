@@ -106,6 +106,11 @@ async function bootOnce(): Promise<void> {
   //      terrainClient 把 abort 归一成 TerrainError('NETWORK')，错误层不可区分）----
   const generation = createGenerationGuard();
   let inflight: AbortController | null = null;
+  // 经闭包转接 abort：闭包内 inflight 取声明联合型，不吃 bootOnce 主流程的
+  // null 收窄（`inflight?.abort()` 直写在主流程会被收窄成 never，tsc 拒编译）
+  function abortInflight(): void {
+    inflight?.abort();
+  }
   const regenDebouncer = createDebouncer(300, () => {
     void requestTerrain();
   });
@@ -158,14 +163,27 @@ async function bootOnce(): Promise<void> {
   }
 
   // ---- 首个预设生成首盘地形（面板交互前的第一盘；preset 决定 palette 与水位）----
-  const preset = presets[0]!;
+  // 与交互请求共用同一套护法：领世代 + 登记 inflight——用户在首盘在途时抢先交互，
+  // 交互请求会 abort 首盘并领走世代；首盘响应晚到按序号静默丢弃，绝不二次
+  // mountScene（review I-1：无守卫双 mount = 旧 renderer 不释放 + 双 rAF 循环）。
+  const presetOrNull = presets[0];
+  if (presetOrNull === undefined) return; // presets.length === 0 已在上文拦下，此处只钉非空型
+  const preset: PresetDocument = presetOrNull;
+  const bootId = generation.begin();
+  abortInflight();
+  const bootController = new AbortController();
+  inflight = bootController;
   let doc: TerrainDocument;
   try {
-    doc = await postTerrain(preset.params.seedDefault, preset.id);
+    doc = await postTerrain(preset.params.seedDefault, preset.id, {
+      signal: bootController.signal,
+    });
   } catch (err) {
+    if (!generation.isCurrent(bootId)) return; // 被交互请求作废：错误态归在途交互请求管
     showFatalError(fatalMessage(err));
     return;
   }
+  if (!generation.isCurrent(bootId)) return; // 晚到旧响应：静默丢弃（review I-1）
 
   // ---- 挂场景：createRenderer（WebGL 被禁等）/装配链路任何异常都不许静默白屏，
   //      全部收口到全页错误态（showFatalError 自带 teardown 回收半建好的场景）----
