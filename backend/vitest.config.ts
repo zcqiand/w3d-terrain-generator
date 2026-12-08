@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     passWithNoTests: true,
+    // hookTimeout 30s：beforeEach buildServer 本身毫秒级，但 worker 争用窗口下
+    // 默认 10s 会被挤爆（HookTimeoutError 假红）——保险值，不并行度钉死。
+    hookTimeout: 30_000,
   },
 });
