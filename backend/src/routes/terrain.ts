@@ -21,12 +21,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// 参数校验先行：body 须为 {seed: 整数, presetId: 非空即字符串}，不合即 undefined → BAD_REQUEST。
+// 参数校验先行：body 须为 {seed: 正整数, presetId: 非空即字符串}，不合即 undefined → BAD_REQUEST。
+// seed 取正整数（与前端面板校验、presets validator 的 seedDefault > 0 同规则；负数会让
+// makeRng throw → 500，必须在边界拦成 400）。seed ≥ 2³² 经 makeRng 的 >>>0 折回 32 位
+// （seed 42 ≡ 4294967338，确定性契约按折后值成立）。
 // 这是真正的输入校验——下面的 response schema 不校验请求（Fastify 5 fingerprint）。
 function parseTerrainRequest(body: unknown): { seed: number; presetId: string } | undefined {
   if (!isRecord(body)) return undefined;
   const { seed, presetId } = body;
-  if (typeof seed !== 'number' || !Number.isInteger(seed)) return undefined;
+  if (typeof seed !== 'number' || !Number.isInteger(seed) || seed <= 0) return undefined;
   if (typeof presetId !== 'string') return undefined;
   return { seed, presetId };
 }
@@ -103,12 +106,14 @@ export function registerTerrain(app: FastifyInstance, presets: PresetMap): void 
           .send({
             error: {
               code: 'BAD_REQUEST',
-              message: 'body 须为 {seed:number(整数), presetId:string}',
+              message: 'body 须为 {seed:number(正整数), presetId:string}',
             },
           });
       }
 
-      const preset = presets[parsed.presetId];
+      // Object.hasOwn 守卫：裸下标会把 "__proto__"/"constructor"/"toString" 等原型链成员
+      // 当命中（返回非 undefined 但 .params 为 undefined → 内核 TypeError 500），须归 UNKNOWN_PRESET。
+      const preset = Object.hasOwn(presets, parsed.presetId) ? presets[parsed.presetId] : undefined;
       if (preset === undefined) {
         return reply
           .status(statusForTerrainError('UNKNOWN_PRESET'))

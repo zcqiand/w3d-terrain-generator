@@ -4,7 +4,8 @@ import { buildServer } from '../src/server.js';
 import type { TerrainDocument } from '../src/generate/terrain.js';
 
 // POST /api/terrain 契约：body {seed:number, presetId:string} → 200 TerrainDocument 五键全文；
-// 未知 presetId → 400 UNKNOWN_PRESET；seed 缺失/非整数或字段缺 → 400 BAD_REQUEST。
+// 未知 presetId → 400 UNKNOWN_PRESET；seed 缺失/非整数/非正数或字段缺 → 400 BAD_REQUEST；
+// 原型链名 presetId（"__proto__" 等）按未知预设处理 → 400 UNKNOWN_PRESET。
 // 端到端确定性钉：同 body 两次响应深等（内核确定性 + 序列化稳定的整体证据）。
 // 生命周期用 beforeEach/afterEach 构建/关闭 app（case-1 模式，同 routes-presets.test.ts）。
 describe('POST /api/terrain', () => {
@@ -62,6 +63,28 @@ describe('POST /api/terrain', () => {
       method: 'POST',
       url: '/api/terrain',
       payload: { seed: 'abc', presetId: 'preset-temperate' },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ error: { code: 'BAD_REQUEST' } });
+  });
+
+  it('returns 400 UNKNOWN_PRESET for prototype-chain presetId "__proto__"', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/terrain',
+      payload: { seed: 42, presetId: '__proto__' },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ error: { code: 'UNKNOWN_PRESET' } });
+  });
+
+  it('returns 400 BAD_REQUEST for a negative seed (positive-integer rule, frontend-aligned)', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/terrain',
+      payload: { seed: -1, presetId: 'preset-temperate' },
     });
 
     expect(res.statusCode).toBe(400);

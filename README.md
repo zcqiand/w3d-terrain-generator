@@ -25,9 +25,14 @@ npm run build      # tsc && vite build
 npm test           # vitest run（只测纯逻辑，WebGL 场景不写假测试）
 
 # 后端（backend/）
-npm run dev        # tsx watch src/server.ts（APP_PORT 必填）
 npm run typecheck  # tsc --noEmit
 npm test           # vitest run
+
+# 后端起服（APP_PORT 必填，fail-fast 禁兜底——dev api 8808）
+# PowerShell：
+$env:APP_PORT='8808'; npm run dev   # tsx watch src/server.ts
+# bash：
+APP_PORT=8808 npm run dev
 ```
 
 ## 探活命令
