@@ -1,14 +1,27 @@
-import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
 import fastify, { type FastifyInstance } from 'fastify';
+import { loadPresets } from './presets.js';
 import { registerHealth } from './routes/health.js';
+import { registerPresets } from './routes/presets.js';
 
 // 最小 Fastify 启动壳：buildServer 是路由注册工厂（不监听、测试可注入），
 // main 才负责读端口起服。路由一律以 register 函数挂载（测试可直接拿 buildServer 产物 inject）。
 export async function buildServer(): Promise<FastifyInstance> {
   const app = fastify({ logger: true });
 
-  registerHealth(app); // /api/presets（Task 3）、/api/terrain（Task 6）后续挂入
+  // 预设集启动期加载 + fail-fast 校验（结构非法即 throw，镜像 case-1 的 loadCatalog）
+  const presetsPath = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'data',
+    'presets.json',
+  );
+  const presets = loadPresets(presetsPath);
+
+  registerHealth(app);
+  registerPresets(app, presets); // /api/terrain（Task 6）后续挂入
 
   return app;
 }

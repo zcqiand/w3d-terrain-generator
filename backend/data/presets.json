@@ -1,0 +1,54 @@
+[
+  {
+    "id": "preset-temperate",
+    "label": "温带森林",
+    "params": {
+      "gridSize": 64,
+      "octaves": 5,
+      "waterLevel": 0.35,
+      "seedDefault": 42,
+      "minSpacing": 0.03,
+      "propTypes": [
+        { "id": "broadleaf", "kind": "tree", "density": 0.45 },
+        { "id": "pine", "kind": "tree", "density": 0.3 },
+        { "id": "boulder", "kind": "rock", "density": 0.08 }
+      ],
+      "palette": ["#3f6d4e", "#4a7c3f", "#6b8e5a", "#8b6f47", "#5c5346"]
+    }
+  },
+  {
+    "id": "preset-desert",
+    "label": "荒漠戈壁",
+    "params": {
+      "gridSize": 64,
+      "octaves": 3,
+      "waterLevel": 0.05,
+      "seedDefault": 7,
+      "minSpacing": 0.04,
+      "propTypes": [
+        { "id": "dry-shrub", "kind": "tree", "density": 0.08 },
+        { "id": "withered-tree", "kind": "tree", "density": 0.05 },
+        { "id": "gravel", "kind": "rock", "density": 0.3 },
+        { "id": "boulder", "kind": "rock", "density": 0.22 }
+      ],
+      "palette": ["#d9c38a", "#c9b273", "#e0d0a0", "#a0895c", "#8a7a5e"]
+    }
+  },
+  {
+    "id": "preset-volcanic",
+    "label": "火山群岛",
+    "params": {
+      "gridSize": 64,
+      "octaves": 8,
+      "waterLevel": 0.2,
+      "seedDefault": 99,
+      "minSpacing": 0.02,
+      "propTypes": [
+        { "id": "charred-stump", "kind": "tree", "density": 0.04 },
+        { "id": "basalt", "kind": "rock", "density": 0.28 },
+        { "id": "scree", "kind": "rock", "density": 0.2 }
+      ],
+      "palette": ["#2b2b2b", "#3d3a3a", "#5a4f4d", "#8c2f1b", "#b4432a"]
+    }
+  }
+]
