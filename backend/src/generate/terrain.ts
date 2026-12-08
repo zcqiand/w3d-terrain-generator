@@ -20,9 +20,6 @@ const BASE_FREQUENCY = 4;
  */
 export function generateTerrainHeights(seed: number, preset: Preset): TerrainHeights {
   const { gridSize, octaves } = preset.params;
-  if (!Number.isInteger(seed) || seed < 0) {
-    throw new Error(`generateTerrainHeights seed must be a non-negative integer, got: ${String(seed)}`);
-  }
 
   const noise = makeNoise2D(seed);
   const rng = makeRng(seed);
