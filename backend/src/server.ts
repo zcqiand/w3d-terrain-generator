@@ -5,6 +5,7 @@ import fastify, { type FastifyInstance } from 'fastify';
 import { loadPresets } from './presets.js';
 import { registerHealth } from './routes/health.js';
 import { registerPresets } from './routes/presets.js';
+import { registerTerrain } from './routes/terrain.js';
 
 // 最小 Fastify 启动壳：buildServer 是路由注册工厂（不监听、测试可注入），
 // main 才负责读端口起服。路由一律以 register 函数挂载（测试可直接拿 buildServer 产物 inject）。
@@ -21,7 +22,8 @@ export async function buildServer(): Promise<FastifyInstance> {
   const presets = loadPresets(presetsPath);
 
   registerHealth(app);
-  registerPresets(app, presets); // /api/terrain（Task 6）后续挂入
+  registerPresets(app, presets);
+  registerTerrain(app, presets);
 
   return app;
 }
