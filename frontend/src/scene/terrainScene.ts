@@ -8,7 +8,8 @@ import type { TerrainDocument, TerrainProp } from '../config/terrainClient.js';
  *
  * rig 自身不负责释放——调用方 owns disposal（案例一 cabin 同款）：切场景整场
  * 重建时由调用方 dispose renderer 并丢弃 rig 引用。rig 内部的 rebuild() 每次
- * 会先释放上一轮内容子树（几何 + 材质 + 实例缓冲），同 preset 换 seed 反复重建不泄漏。
+ * 会先释放上一轮内容子树（每轮几何 + 材质 dispose、InstancedMesh.dispose()
+ * 释放实例缓冲；模块级共享原型几何跳过），同 preset 换 seed 反复重建不泄漏。
  */
 
 export interface TerrainRig {
@@ -156,11 +157,22 @@ function buildPathLoop(doc: TerrainDocument): THREE.LineLoop | null {
   return new THREE.LineLoop(geometry, material);
 }
 
-/** 释放内容子树的几何与材质（实例缓冲随几何/网格一并 GC；原型几何为模块级共享，不释放）。 */
+/**
+ * 释放内容子树：每轮几何（地形网格/水位面/路径线）与全部材质 dispose；
+ * InstancedMesh 走自身 dispose() 释放实例缓冲（instanceMatrix/instanceColor 的
+ * GL 侧显存，不随 JS GC 回收）；模块级共享原型几何（TREE_GEOMETRY /
+ * ROCK_GEOMETRY）是跨 rebuild 复用的常驻资产，identity 比对跳过不释放——
+ * re-dispose 只会造成 GPU 缓冲反复重建（review I1 契约归真）。
+ */
 function disposeContent(content: THREE.Object3D): void {
   content.traverse((node) => {
+    if (node instanceof THREE.InstancedMesh) {
+      node.dispose(); // 只释放实例缓冲；几何/材质仍由下方通用分支处置
+    }
     if (node instanceof THREE.Mesh || node instanceof THREE.LineLoop) {
-      node.geometry.dispose();
+      if (node.geometry !== TREE_GEOMETRY && node.geometry !== ROCK_GEOMETRY) {
+        node.geometry.dispose();
+      }
       const material = node.material;
       if (Array.isArray(material)) {
         material.forEach((m) => m.dispose());

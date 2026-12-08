@@ -61,7 +61,9 @@ export class TerrainError extends Error {
   }
 }
 
-// fetch reject = 网络层断链（DNS/离线/拒连），非 HTTP 错误——两个入口同款归 NETWORK
+// fetch reject = 网络层断链（DNS/离线/拒连）或调用方 abort（AbortController）——一律归 NETWORK。
+// 推论（review M3 在案）：Task 8 stale-discard 不能靠捕获 TerrainError 区分「被自己取消」，
+// 须比对自身世代序号 / aborted 标志。
 async function request(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
@@ -94,11 +96,12 @@ export async function fetchPresets(): Promise<PresetDocument[]> {
   return (await response.json()) as PresetDocument[];
 }
 
-// init 可选项：仅用于透传 AbortSignal 取消在途请求（Task 8 面板防抖用），契约形状不变
+// init 可选项（review M1 收窄）：只透传 signal 取消在途请求（Task 8 面板防抖用）；
+// method/headers/body 由本客户端固定，不收 RequestInit 全集以防调用方传入被静默覆盖的字段
 export async function postTerrain(
   seed: number,
   presetId: string,
-  init?: RequestInit,
+  init?: { signal?: AbortSignal },
 ): Promise<TerrainDocument> {
   const response = await request('/api/terrain', {
     ...init,
