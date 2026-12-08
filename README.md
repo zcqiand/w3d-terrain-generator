@@ -37,10 +37,37 @@ npm test           # vitest run
 curl http://127.0.0.1:8808/api/health
 # → {"ok":true,"mode":"terrain-generator"}
 
-# prod（部署链在后续任务落位）
+# prod（tag push 上线后）
 curl https://wterrain.xiangru.uk/api/health
 # → {"ok":true,"mode":"terrain-generator"}；web 探活 = https://wterrain.xiangru.uk/ 返回 200
 ```
+
+## 数据驱动（预设）
+
+地形参数全量出自 `backend/data/presets.json`（TS 零硬编码，启动校验 fail-fast）：
+
+- `preset-temperate` 温带森林：octaves 5 / waterLevel 0.35 / 乔木密集（broadleaf + pine）/ 默认种子 42
+- `preset-desert` 荒漠戈壁：octaves 3 / waterLevel 0.05 / 碎石砾岩密集 / 默认种子 7
+- `preset-volcanic` 火山群岛：octaves 8 / waterLevel 0.2 / 玄武岩火山渣 + 焦木 / 默认种子 99
+
+## 部署（prod：tag push → 双容器）
+
+- 部署五件套：`backend/Dockerfile` + `frontend/Dockerfile` + `.github/workflows/ci.yml` + `deploy/w3d-terrain-generator.sh` + `deploy/nginx-vps.conf.example`
+- tag push（规约 `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`，禁 `git push --tags`）→ CI build & push 双镜像
+  `w3d-terrain-generator-api` / `w3d-terrain-generator-web` → VPS 拉起容器 → 探活
+- prod 形态：web 静态容器（容器内 :80 → host 5315）+ api 容器（tsx 直跑 TS，`APP_PORT`=5415，host 5415 单层），
+  nginx vhost `wterrain.xiangru.uk` 一域双 upstream（`/` → web，`/api/` → api）
+- GitHub Secrets 五件：`DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
+  （无 `LLM_API_KEY`——本仓不接 LLM）
+
+## 上线验收清单（联调，dev api 8808 + vite 5808 同起）
+
+1. 打开 `http://localhost:5808`：3D 生态沙盘渲染 + 右侧地形参数面板（种子输入 / 预设下拉 / 重新生成按钮）+ 状态行显「已生成 · seed 42 · 温带森林」。
+2. 预设切换 ×3：下拉依次切「荒漠戈壁」「火山群岛」「温带森林」，每次地形即重生成、种子自动重置为该预设默认值（7 / 99 / 42），色板与植被岩石组合肉眼可辨地不同。
+3. 改种子后点「重新生成」：地形随种子变化，状态行更新为新 seed；快速连点多次只发最后一次请求（300ms 防抖）；种子输入非正整数时状态行显「请输入正整数种子」错误态，页面不挂。
+4. 巡检路径可见：三个预设下场景均有一条贴地闭环巡检线（火山群岛水面包绕形态不同但闭环不断）。
+5. 水位面随预设变化：温带森林（waterLevel 0.35）有明显水面，荒漠戈壁（0.05）近乎无水，切预设时水面高度即时反映。
+6. 植被岩石分布符合预设密度：温带森林乔木成林、荒漠戈壁碎石砾岩铺地、火山群岛玄武岩聚簇；植被岩石不悬浮不穿地、彼此保持最小间距。
 
 ## 纪律
 
