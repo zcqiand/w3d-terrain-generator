@@ -4,6 +4,12 @@
 格式遵 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵 semver
 `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`（tag 规约见 `CLAUDE.md`）。
 
+## [v0.1.0-20261208] - 2026-12-08
+
+首个线上版本：tag `v0.1.0-20261208` 首航 `https://wterrain.xiangru.uk`（web 5315 /
+api 5415），CI Tests+deploy 双绿，live 探活全绿（web 200 / health mode="terrain-generator"
+/ presets 三预设 / terrain 200+边界 400+同 seed 双拍字节级一致）。
+
 ## [Unreleased]
 
 ### Added
