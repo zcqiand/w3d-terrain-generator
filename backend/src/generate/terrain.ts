@@ -4,12 +4,23 @@
 
 import { fbm2D, makeNoise2D } from './noise.js';
 import { makeRng } from './rng.js';
+import { scatterProps, type TerrainProp } from './props.js';
+import { planPatrol, type Waypoint } from './path.js';
 import type { Preset } from '../presets.js';
 
 export interface TerrainHeights {
   gridSize: number;
   /** 长 = gridSize² 的一维高度场（行优先），值归一 ∈ [0, 1] */
   heightmap: number[];
+}
+
+/** TerrainDocument——Task 6 `POST /api/terrain` 路由消费的确切返回形状 */
+export interface TerrainDocument {
+  seed: number;
+  gridSize: number;
+  heightmap: number[];
+  props: TerrainProp[];
+  path: Waypoint[];
 }
 
 /** 基准频率：整个网格上最低频层约走 4 个噪声周期（山脉尺度） */
@@ -35,4 +46,30 @@ export function generateTerrainHeights(seed: number, preset: Preset): TerrainHei
     }
   }
   return { gridSize, heightmap };
+}
+
+/**
+ * 归一坐标 → heightmap 取样（最近格心）。坐标恒 ∈ [0, 1)，clamp 仅为取整边界守卫。
+ */
+export function sampleHeight(heights: TerrainHeights, x: number, y: number): number {
+  const g = heights.gridSize;
+  const cx = Math.min(g - 1, Math.max(0, Math.floor(x * g)));
+  const cy = Math.min(g - 1, Math.max(0, Math.floor(y * g)));
+  const value = heights.heightmap[cy * g + cx];
+  if (value === undefined) {
+    // 不可达分支：坐标已 clamp 进 [0, g-1]——宁 throw 不静默兜底
+    throw new Error(`sampleHeight: index out of range (x=${String(x)}, y=${String(y)})`);
+  }
+  return value;
+}
+
+/**
+ * 总装：seed + preset ⇒ TerrainDocument。三内核各自从 seed 派生随机性，
+ * 同 seed + 同 preset ⇒ 文档逐字节相同（端到端确定性双钉在 test/generate.test.ts）。
+ */
+export function generateTerrain(seed: number, preset: Preset): TerrainDocument {
+  const heights = generateTerrainHeights(seed, preset);
+  const props = scatterProps(seed, preset, heights);
+  const path = planPatrol(seed, preset, heights, props);
+  return { seed, gridSize: heights.gridSize, heightmap: heights.heightmap, props, path };
 }
