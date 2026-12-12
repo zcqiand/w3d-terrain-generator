@@ -1,6 +1,6 @@
 # w3d-terrain-generator 生態地形生成器
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md)
 
 xr-know-023 書配套案例倉：高程噪聲地形 + 植被岩石分佈 + 巡檢路徑生態沙盤，種子化生成服務在後端。
 前端 vanilla TS + Vite + Three.js（書 ch1 模板底座），後端 Node 22 + Fastify（生成核心全在後端）。

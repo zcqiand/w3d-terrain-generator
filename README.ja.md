@@ -1,6 +1,6 @@
 # w3d-terrain-generator — エコシステム地形ジェネレーター
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 xr-know-023 書籍の連動ケースリポジトリ：標高ノイズ地形 + 植被・岩の分布 + 巡回パスを組み合わせたエコシステムサンドボックスで、シード駆動の生成サービスはバックエンドで動作します。
 フロントエンドは vanilla TS + Vite + Three.js（書籍 ch1 のテンプレート土台）、バックエンドは Node 22 + Fastify（生成コアはすべてバックエンド側）です。
