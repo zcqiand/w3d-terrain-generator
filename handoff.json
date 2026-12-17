@@ -1,0 +1,693 @@
+{
+  "_schema": "code-suite-handoff v1",
+  "_note": "fn→文件映射由人工实读代码产出并经脚本机械校验（fn_id 在功能树内、文件在该 tag 的 git 树内）。测试门=vitest run + tsc 双端全绿（冻结时已验）；README 四语化 docs-only 提交后补功能树重打 tag（2026-12-10）。",
+  "project": "w3d-terrain-generator",
+  "tag": "v0.1.1-20261210",
+  "stack": "vanilla-ts-three-frontend + node-fastify-backend",
+  "gate_proof": {
+    "tag": "v0.1.1-20261210",
+    "checked_at": "2026-12-09T16:39:47+00:00",
+    "verified": true,
+    "all_green": true,
+    "method": "vitest run + tsc 双端全绿（冻结时已验）；README 四语化 docs-only 提交后补功能树重打 tag（2026-12-10）",
+    "gate_command": "D:\\qiand-life\\1-projects\\xr-code-suite\\scripts\\export_handoff_family.py"
+  },
+  "function_tree": [
+    {
+      "fn_id": "M00",
+      "name": "服务壳",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01",
+      "name": "预设管理",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02",
+      "name": "地形生成内核",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03",
+      "name": "地形生成接口",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04",
+      "name": "前端接入层",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05",
+      "name": "3D 渲染场景",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06",
+      "name": "交互面板",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01",
+      "name": "服务装配与启动",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F02",
+      "name": "健康探活",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01.I01",
+      "name": "装配工厂",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01.I02",
+      "name": "启动入口",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F02.I01",
+      "name": "探活端点",
+      "type": "接口",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01",
+      "name": "预设加载与校验",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02",
+      "name": "预设查询接口",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01.I01",
+      "name": "预设数据",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01.I02",
+      "name": "结构校验",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02.I01",
+      "name": "预设列表",
+      "type": "接口",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F01",
+      "name": "种子随机源",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F02",
+      "name": "噪声高度场",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F03",
+      "name": "props 散布",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F04",
+      "name": "巡检路径",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F05",
+      "name": "地形文档总装",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F01.I01",
+      "name": "mulberry32",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F02.I01",
+      "name": "value-noise 2D",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F02.I02",
+      "name": "fBm 叠加",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F02.I03",
+      "name": "高度场生成",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F02.I04",
+      "name": "高程取样",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F03.I01",
+      "name": "泊松散布",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F04.I01",
+      "name": "贪心闭环",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F05.I01",
+      "name": "文档总装",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F01",
+      "name": "地形生成端点",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F01.I01",
+      "name": "生成端点",
+      "type": "接口",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F01.I02",
+      "name": "校验与错误映射",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01",
+      "name": "生成客户端",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F02",
+      "name": "重新生成护法",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01.I01",
+      "name": "契约类型镜像",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01.I02",
+      "name": "请求函数",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01.I03",
+      "name": "错误归一",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F02.I01",
+      "name": "防抖器",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F02.I02",
+      "name": "世代守卫",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F01",
+      "name": "渲染器工厂",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02",
+      "name": "生态沙盘装配",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F03",
+      "name": "场景编排与生命周期",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F01.I01",
+      "name": "渲染器接缝",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I01",
+      "name": "地形网格",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I02",
+      "name": "水位面",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I03",
+      "name": "props 合批",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I04",
+      "name": "路径闭环线",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I05",
+      "name": "rebuild 自释放",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F03.I01",
+      "name": "启动流",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F03.I02",
+      "name": "场景挂载",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F03.I03",
+      "name": "重入回收",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F03.I04",
+      "name": "错误降级",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F01",
+      "name": "参数面板",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F02",
+      "name": "输出转义防线",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F01.I01",
+      "name": "面板骨架与事件",
+      "type": "页面",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F01.I02",
+      "name": "面板样式",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F02.I01",
+      "name": "escapeHtml",
+      "type": "组件",
+      "status": "已上线"
+    }
+  ],
+  "trace": [],
+  "source_index": [
+    {
+      "fn_id": "M00.F01",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F01.I01",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F01.I02",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F02",
+      "source_paths": [
+        "backend/src/routes/health.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F02.I01",
+      "source_paths": [
+        "backend/src/routes/health.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F01",
+      "source_paths": [
+        "backend/src/presets.ts",
+        "backend/data/presets.json"
+      ]
+    },
+    {
+      "fn_id": "M01.F01.I01",
+      "source_paths": [
+        "backend/data/presets.json"
+      ]
+    },
+    {
+      "fn_id": "M01.F01.I02",
+      "source_paths": [
+        "backend/src/presets.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02",
+      "source_paths": [
+        "backend/src/routes/presets.ts",
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02.I01",
+      "source_paths": [
+        "backend/src/routes/presets.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F01",
+      "source_paths": [
+        "backend/src/generate/rng.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F01.I01",
+      "source_paths": [
+        "backend/src/generate/rng.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F02",
+      "source_paths": [
+        "backend/src/generate/noise.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F02.I01",
+      "source_paths": [
+        "backend/src/generate/noise.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F02.I02",
+      "source_paths": [
+        "backend/src/generate/noise.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F02.I03",
+      "source_paths": [
+        "backend/src/generate/noise.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F02.I04",
+      "source_paths": [
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F03",
+      "source_paths": [
+        "backend/src/generate/props.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F03.I01",
+      "source_paths": [
+        "backend/src/generate/props.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F04",
+      "source_paths": [
+        "backend/src/generate/path.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F04.I01",
+      "source_paths": [
+        "backend/src/generate/path.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F05",
+      "source_paths": [
+        "backend/src/generate/terrain.ts",
+        "backend/src/generate/noise.ts",
+        "backend/src/generate/rng.ts",
+        "backend/src/generate/props.ts",
+        "backend/src/generate/path.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F05.I01",
+      "source_paths": [
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F01",
+      "source_paths": [
+        "backend/src/routes/terrain.ts",
+        "backend/src/generate/terrain.ts",
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F01.I01",
+      "source_paths": [
+        "backend/src/routes/terrain.ts",
+        "backend/src/generate/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F01.I02",
+      "source_paths": [
+        "backend/src/routes/terrain.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01",
+      "source_paths": [
+        "frontend/src/config/terrainClient.ts",
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01.I01",
+      "source_paths": [
+        "frontend/src/config/terrainClient.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01.I02",
+      "source_paths": [
+        "frontend/src/config/terrainClient.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01.I03",
+      "source_paths": [
+        "frontend/src/config/terrainClient.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F02",
+      "source_paths": [
+        "frontend/src/ui/regenGuard.ts",
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F02.I01",
+      "source_paths": [
+        "frontend/src/ui/regenGuard.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F02.I02",
+      "source_paths": [
+        "frontend/src/ui/regenGuard.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F01",
+      "source_paths": [
+        "frontend/src/render/rendererFactory.ts",
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F01.I01",
+      "source_paths": [
+        "frontend/src/render/rendererFactory.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02",
+      "source_paths": [
+        "frontend/src/scene/terrainScene.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I01",
+      "source_paths": [
+        "frontend/src/scene/terrainScene.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I02",
+      "source_paths": [
+        "frontend/src/scene/terrainScene.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I03",
+      "source_paths": [
+        "frontend/src/scene/terrainScene.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I04",
+      "source_paths": [
+        "frontend/src/scene/terrainScene.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I05",
+      "source_paths": [
+        "frontend/src/scene/terrainScene.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F03",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F03.I01",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F03.I02",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F03.I03",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F03.I04",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F01",
+      "source_paths": [
+        "frontend/src/ui/terrainPanel.ts",
+        "frontend/src/style.css"
+      ]
+    },
+    {
+      "fn_id": "M06.F01.I01",
+      "source_paths": [
+        "frontend/src/ui/terrainPanel.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F01.I02",
+      "source_paths": [
+        "frontend/src/style.css"
+      ]
+    },
+    {
+      "fn_id": "M06.F02",
+      "source_paths": [
+        "frontend/src/ui/escape.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F02.I01",
+      "source_paths": [
+        "frontend/src/ui/escape.ts"
+      ]
+    }
+  ]
+}
